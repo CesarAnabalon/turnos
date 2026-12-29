@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Operación de turnos</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/supervisor-session.js" type="module"></script>
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="heading">
+        <h1>Operación de turnos</h1>
+        <nav aria-label="Vistas">
+          <a href="/" aria-current="page">En vivo</a>
+          <a href="/simulator">¿Qué pasa si...?</a>
+          <a href="/review">Revisión</a>
+          <a href="/clock">Fichar</a>
+        </nav>
+        <span class="tag">Datos sintéticos</span>
+        <div id="account" class="account"></div>
+      </div>
+
+      <div class="clock">
+        <time id="clock-time" class="clock-time">--:--:--</time>
+        <span id="clock-date" class="clock-date">Cargando</span>
+        <span id="clock-note" class="muted"></span>
+      </div>
+
+      <div class="controls" role="group" aria-label="Reloj simulado">
+        <button type="button" id="toggle-clock">Pausar</button>
+        <div class="field">
+          <label for="speed">Velocidad</label>
+          <select id="speed">
+            <option value="1">1x, tiempo real</option>
+            <option value="60">60x, 1 min por segundo</option>
+            <option value="300">300x, 5 min por segundo</option>
+            <option value="900">900x, 15 min por segundo</option>
+          </select>
+        </div>
+        <button type="button" data-shift-minutes="-60">Retroceder 1 h</button>
+        <button type="button" data-shift-minutes="60">Avanzar 1 h</button>
+        <form id="jump-form" class="jump">
+          <div class="field">
+            <label for="jump-to">Ir a la fecha</label>
+            <input type="datetime-local" id="jump-to" required>
+          </div>
+          <button type="submit">Ir</button>
+        </form>
+      </div>
+      <p id="clock-feedback" class="feedback" role="status"></p>
+    </header>
+
+    <p id="connection" class="connection" role="alert"></p>
+    <p id="announcer" class="visually-hidden" role="status"></p>
+
+    <main>
+      <section aria-labelledby="summary-title">
+        <h2 id="summary-title" class="visually-hidden">Resumen</h2>
+        <dl class="summary">
+          <div><dt>Presentes</dt><dd id="total-present">-</dd></div>
+          <div><dt>Previstos</dt><dd id="total-planned">-</dd></div>
+          <div id="summary-not-arrived"><dt>Sin llegar</dt><dd id="total-not-arrived">-</dd></div>
+          <div id="summary-under"><dt>Sectores por debajo del mínimo</dt><dd id="total-under">-</dd></div>
+        </dl>
+      </section>
+
+      <div id="sectors" class="sectors"></div>
+
+      <div class="lower">
+        <section aria-labelledby="entries-title">
+          <h2 id="entries-title">Fichajes recientes</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Hora</th>
+                <th scope="col">Persona</th>
+                <th scope="col">Fichaje</th>
+                <th scope="col">Nota</th>
+              </tr>
+            </thead>
+            <tbody id="entries"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <template id="sector-template">
+      <section class="sector">
+        <header>
+          <h2 class="sector-name"></h2>
+          <span class="coverage"></span>
+        </header>
+        <p class="sector-figures">
+          <strong class="sector-count"></strong>
+          <span class="muted">presentes / previstos</span>
+          <span class="sector-minimum"></span>
+        </p>
+        <ul class="people"></ul>
+        <p class="nobody muted">No hay personas en este momento.</p>
+      </section>
+    </template>
+
+    <template id="person-template">
+      <li class="person">
+        <span class="person-name"></span>
+        <span class="person-state"></span>
+        <span class="person-detail muted"></span>
+        <span class="person-review">Revisar fichajes</span>
+      </li>
+    </template>
+
+    <template id="entry-template">
+      <tr>
+        <td class="entry-time"></td>
+        <td class="entry-name"></td>
+        <td class="entry-type"></td>
+        <td class="entry-note muted"></td>
+      </tr>
+    </template>
+  </body>
+</html>

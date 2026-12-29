@@ -1,0 +1,19 @@
+{
+  "name": "turnos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "generate": "node src/synthetic/cli.ts",
+    "evaluate": "node src/evaluation/cli.ts",
+    "db:seed": "node src/storage/seed-cli.ts",
+    "supervisors:add": "node src/storage/supervisors-cli.ts",
+    "pins:demo": "node src/storage/pins-cli.ts demo",
+    "pins:reset": "node src/storage/pins-cli.ts reset",
+    "start": "node src/server/main.ts",
+    "test": "node --test"
+  }
+}

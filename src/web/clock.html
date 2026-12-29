@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Fichar - Operación de turnos</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/clock.js" type="module"></script>
+  </head>
+  <body class="clock-page">
+    <header class="page-bar">
+      <h1>Fichar entrada y salida</h1>
+      <nav aria-label="Acceso"><a href="/supervisor" class="discreet">Acceso de supervisor</a></nav>
+      <span class="tag">Datos sintéticos</span>
+    </header>
+
+    <main>
+      <section id="choose" aria-labelledby="choose-title">
+        <h2 id="choose-title" class="step-title" tabindex="-1">Seleccionar el nombre</h2>
+        <p id="choose-feedback" class="feedback" role="status"></p>
+        <div class="field search">
+          <label for="search">Buscar por nombre</label>
+          <input type="search" id="search" autocomplete="off" spellcheck="false">
+        </div>
+        <p id="search-feedback" role="status"></p>
+        <button type="button" id="reload" hidden>Reintentar</button>
+        <div id="groups"></div>
+      </section>
+
+      <section id="pin-step" class="pin-step" aria-labelledby="pin-title" hidden>
+        <div class="identity">
+          <div>
+            <h2 id="pin-title" class="step-title" tabindex="-1"></h2>
+            <p id="pin-sector" class="muted"></p>
+          </div>
+          <button type="button" id="pin-back">¿Otra persona? Cambiar</button>
+        </div>
+        <div class="pin-entry">
+          <p id="pin-hint">Ingresar el PIN de 4 dígitos</p>
+          <div id="pin-dots" class="pin-dots" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <p id="pin-progress" class="visually-hidden" role="status"></p>
+          <p id="pin-feedback" class="pin-feedback" role="alert"></p>
+          <p id="pin-countdown" class="pin-countdown" aria-hidden="true"></p>
+          <div id="keypad" class="keypad" role="group" aria-label="Teclado numérico">
+            <button type="button" data-digit="1">1</button>
+            <button type="button" data-digit="2">2</button>
+            <button type="button" data-digit="3">3</button>
+            <button type="button" data-digit="4">4</button>
+            <button type="button" data-digit="5">5</button>
+            <button type="button" data-digit="6">6</button>
+            <button type="button" data-digit="7">7</button>
+            <button type="button" data-digit="8">8</button>
+            <button type="button" data-digit="9">9</button>
+            <button type="button" data-digit="0" class="key-zero">0</button>
+            <button type="button" id="pin-erase" class="key-erase">Borrar</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="person" hidden>
+        <div class="identity">
+          <div>
+            <h2 id="person-name" class="step-title" tabindex="-1"></h2>
+            <p id="person-sector" class="muted"></p>
+          </div>
+          <button type="button" id="change-person">¿Otra persona? Cambiar</button>
+        </div>
+        <p id="stale" class="connection" role="status"></p>
+
+        <div class="person-layout">
+          <section class="punch" aria-labelledby="shift-title">
+            <p class="now">
+              <time id="now-time" class="now-time"></time>
+              <span id="now-date" class="muted"></span>
+            </p>
+            <p id="shift-when" class="muted"></p>
+            <h3 id="shift-title" class="shift-title"></h3>
+            <p id="state" class="state" tabindex="-1"></p>
+            <p id="review" class="review" hidden>Hay fichajes de este turno que requieren revisión.</p>
+
+            <button type="button" id="primary" class="primary"></button>
+
+            <p id="confirmation" class="confirmation" role="status" tabindex="-1"></p>
+            <p id="failure" class="failure" role="alert"></p>
+
+            <div class="secondary">
+              <p id="secondary-hint" class="muted"></p>
+              <div class="secondary-buttons">
+                <button type="button" id="secondary-in" data-type="IN"></button>
+                <button type="button" id="secondary-out" data-type="OUT"></button>
+              </div>
+            </div>
+          </section>
+
+          <div class="history">
+            <section id="today" aria-labelledby="today-title">
+              <h3 id="today-title">Previsto y real</h3>
+              <div id="timelines"></div>
+            </section>
+
+            <section aria-labelledby="week-title">
+              <h3 id="week-title">Esta semana</h3>
+              <dl class="week-totals">
+                <div class="week-worked"><dt>Tiempo trabajado</dt><dd id="week-worked"></dd></div>
+                <div><dt>Turnos completos</dt><dd id="week-completed"></dd></div>
+                <div><dt>Llegadas tarde</dt><dd id="week-late"></dd></div>
+                <div><dt>Ausencias</dt><dd id="week-absences"></dd></div>
+                <div><dt>Fichajes faltantes</dt><dd id="week-missing"></dd></div>
+              </dl>
+              <p id="week-note" class="muted"></p>
+              <ul id="week" class="week"></ul>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="idle" class="idle" hidden>
+      <p>
+        <span id="idle-text" role="status"></span>
+        <span id="idle-seconds" aria-hidden="true"></span>
+      </p>
+      <button type="button" id="stay">Continuar</button>
+    </div>
+
+    <template id="group-template">
+      <section class="name-group">
+        <h3></h3>
+        <ul class="names"></ul>
+      </section>
+    </template>
+    <template id="name-template">
+      <li><button type="button" class="name"></button></li>
+    </template>
+
+    <template id="timeline-template">
+      <div class="timeline">
+        <p class="timeline-title"></p>
+        <div class="tracks" aria-hidden="true">
+          <span class="track"><span class="bar bar-planned"></span></span>
+          <span class="track"><span class="bar bar-actual"></span></span>
+        </div>
+        <dl class="timeline-times">
+          <div><dt>Previsto</dt><dd class="planned"></dd></div>
+          <div><dt>Entrada</dt><dd class="clock-in"></dd></div>
+          <div><dt>Salida</dt><dd class="clock-out"></dd></div>
+        </dl>
+        <ul class="corrections"></ul>
+      </div>
+    </template>
+
+    <template id="day-template">
+      <li class="day">
+        <p class="day-name"></p>
+        <div class="day-shifts"></div>
+        <p class="day-empty muted"></p>
+        <ul class="corrections"></ul>
+      </li>
+    </template>
+    <template id="day-shift-template">
+      <div class="day-shift">
+        <p class="day-plan"></p>
+        <p class="day-worked"></p>
+        <p class="day-punches muted"></p>
+        <p class="day-status"></p>
+        <p class="day-notes muted"></p>
+      </div>
+    </template>
+    <template id="correction-template">
+      <li><p class="correction-what"></p><p class="correction-why"></p><p class="correction-who muted"></p></li>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Acceso de supervisor - Operación de turnos</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/supervisor.js" type="module"></script>
+  </head>
+  <body class="clock-page">
+    <header class="page-bar">
+      <h1>Acceso de supervisor</h1>
+      <nav aria-label="Vistas"><a href="/clock">Fichar</a></nav>
+      <span class="tag">Datos sintéticos</span>
+    </header>
+
+    <main class="sign-in">
+      <form id="sign-in" novalidate>
+        <div class="field">
+          <label for="supervisor">Supervisor</label>
+          <select id="supervisor" required></select>
+        </div>
+        <div class="field">
+          <label for="pin">PIN de 6 dígitos</label>
+          <input type="password" id="pin" inputmode="numeric" autocomplete="off" maxlength="6" required>
+        </div>
+        <button type="submit" class="strong">Ingresar</button>
+        <p id="feedback" class="feedback" role="alert"></p>
+      </form>
+    </main>
+
+    <template id="supervisor-template"><option></option></template>
+  </body>
+</html>

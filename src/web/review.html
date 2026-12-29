@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Revisión - Operación de turnos</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/supervisor-session.js" type="module"></script>
+    <script src="/review.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="heading">
+        <h1>Revisión de turnos</h1>
+        <nav aria-label="Vistas">
+          <a href="/">En vivo</a>
+          <a href="/simulator">¿Qué pasa si...?</a>
+          <a href="/review" aria-current="page">Revisión</a>
+          <a href="/clock">Fichar</a>
+        </nav>
+        <span class="tag">Datos sintéticos</span>
+      </div>
+      <div id="account" class="account"></div>
+    </header>
+
+    <main class="review-page">
+      <p id="page-feedback" class="feedback" role="status"></p>
+
+      <div id="overview">
+        <section aria-labelledby="pending-title">
+          <h2 id="pending-title" class="headline" tabindex="-1">Cargando</h2>
+          <p id="pending-note" class="muted"></p>
+          <form id="filters" class="controls" novalidate>
+            <div class="field"><label for="from">Desde</label><input type="date" id="from" required></div>
+            <div class="field"><label for="to">Hasta</label><input type="date" id="to" required></div>
+            <div class="field">
+              <label for="issue">Tipo</label>
+              <select id="issue"></select>
+            </div>
+            <div class="field">
+              <label for="sector">Sector</label>
+              <select id="sector"></select>
+            </div>
+            <button type="submit">Actualizar</button>
+          </form>
+          <ul id="items" class="review-list"></ul>
+        </section>
+
+        <section aria-labelledby="find-title" class="find">
+          <h2 id="find-title">Buscar un turno</h2>
+          <form id="find" class="controls" novalidate>
+            <div class="field"><label for="person">Persona</label><select id="person" required></select></div>
+            <div class="field"><label for="date">Día</label><input type="date" id="date" required></div>
+            <button type="submit">Buscar</button>
+          </form>
+          <p id="find-feedback" class="feedback" role="status"></p>
+          <ul id="found" class="review-list"></ul>
+          <ul id="voided" class="corrections"></ul>
+        </section>
+      </div>
+
+      <section id="detail" aria-labelledby="detail-title" hidden>
+        <button type="button" id="back">Volver a la lista</button>
+        <h2 id="detail-title" class="headline" tabindex="-1"></h2>
+        <p id="detail-plan"></p>
+        <p id="detail-issues" class="issues"></p>
+
+        <div class="detail-layout">
+          <div class="detail-facts">
+            <section id="conclusion-section" aria-labelledby="conclusion-title">
+              <h3 id="conclusion-title">Resultado según las reglas</h3>
+              <dl id="conclusion" class="facts"></dl>
+            </section>
+            <section aria-labelledby="punches-title">
+              <h3 id="punches-title">Fichajes actuales</h3>
+              <ul id="punches" class="punches"></ul>
+              <p id="no-punches" class="muted">No hay fichajes registrados.</p>
+              <div class="actions">
+                <button type="button" id="add">Agregar un fichaje</button>
+                <button type="button" id="confirm">Confirmar sin cambios</button>
+              </div>
+            </section>
+          </div>
+
+          <form id="correction" class="correction" aria-labelledby="correction-title" novalidate hidden>
+            <h3 id="correction-title" tabindex="-1"></h3>
+            <p id="correction-note" class="muted"></p>
+            <div id="punch-fields" class="controls">
+              <div class="field">
+                <label for="type">Fichaje</label>
+                <select id="type">
+                  <option value="IN">Entrada</option>
+                  <option value="OUT">Salida</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="time">Fecha y hora</label>
+                <input type="datetime-local" id="time" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reason">Motivo, de 5 a 300 caracteres. La persona podrá leerlo.</label>
+              <textarea id="reason" rows="3" maxlength="300" required></textarea>
+            </div>
+            <div id="preview" role="group" aria-labelledby="preview-title">
+              <h4 id="preview-title">Cómo quedaría el turno</h4>
+              <p id="preview-feedback" class="feedback" role="status"></p>
+              <table id="preview-table">
+                <thead>
+                  <tr><td></td><th scope="col">Antes</th><th scope="col">Después</th></tr>
+                </thead>
+                <tbody id="preview-rows"></tbody>
+              </table>
+            </div>
+            <p id="correction-feedback" class="feedback" role="alert"></p>
+            <div class="actions">
+              <button type="submit" id="save" class="strong">Guardar corrección</button>
+              <button type="button" id="cancel">Cancelar</button>
+            </div>
+          </form>
+        </div>
+
+        <section aria-labelledby="history-title">
+          <h3 id="history-title">Historial de correcciones</h3>
+          <ul id="history" class="corrections"></ul>
+          <p id="no-history" class="muted">Sin correcciones.</p>
+        </section>
+      </section>
+    </main>
+
+    <template id="option-template"><option></option></template>
+    <template id="item-template">
+      <li>
+        <button type="button" class="review-item">
+          <span class="item-name"></span>
+          <span class="item-issues"></span>
+          <span class="item-detail muted"></span>
+        </button>
+      </li>
+    </template>
+    <template id="fact-template"><div><dt></dt><dd></dd></div></template>
+    <template id="punch-template">
+      <li class="punch-row">
+        <span class="punch-time"></span>
+        <span class="punch-note muted"></span>
+        <span class="actions">
+          <button type="button" data-action="REPLACE">Cambiar</button>
+          <button type="button" data-action="VOID">Anular</button>
+        </span>
+      </li>
+    </template>
+    <template id="preview-template">
+      <tr><th scope="row"></th><td class="before"></td><td class="after"></td></tr>
+    </template>
+    <template id="correction-template">
+      <li><p class="correction-what"></p><p class="correction-why"></p><p class="correction-who muted"></p></li>
+    </template>
+  </body>
+</html>

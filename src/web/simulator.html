@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>¿Qué pasa si...? - Operación de turnos</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/supervisor-session.js" type="module"></script>
+    <script src="/simulator.js" type="module"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="heading">
+        <h1>¿Qué pasa si alguien falta?</h1>
+        <nav aria-label="Vistas">
+          <a href="/">En vivo</a>
+          <a href="/simulator" aria-current="page">¿Qué pasa si...?</a>
+          <a href="/review">Revisión</a>
+          <a href="/clock">Fichar</a>
+        </nav>
+        <div id="account" class="account"></div>
+      </div>
+      <div class="notices">
+        <p><strong class="tag">Simulación, no se guarda nada</strong> <span class="tag">Datos sintéticos</span></p>
+        <p>Se supone que el resto de las personas asiste.</p>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <label for="date">Día</label>
+          <input type="date" id="date" required disabled>
+        </div>
+        <button type="button" id="clear">Quitar ausencias</button>
+        <button type="button" id="retry" hidden>Reintentar</button>
+      </div>
+      <p id="feedback" class="feedback" role="status"></p>
+    </header>
+
+    <main>
+      <section aria-labelledby="result-title" class="result">
+        <h2 id="result-title" class="visually-hidden">Resultado</h2>
+        <div role="status">
+          <p id="headline" class="headline">Cargando la planificación</p>
+          <p id="uncovered"></p>
+        </div>
+        <ul id="notes" class="notes"></ul>
+      </section>
+
+      <div id="projection" hidden>
+        <div class="table-scroll">
+          <table class="matrix">
+            <caption>Personas por sector y turno, antes y después de las ausencias</caption>
+            <thead>
+              <tr id="shift-headings"></tr>
+            </thead>
+            <tbody id="matrix"></tbody>
+          </table>
+        </div>
+
+        <section aria-labelledby="people-title">
+          <h2 id="people-title">¿Quién falta?</h2>
+          <div id="people" class="sectors"></div>
+        </section>
+      </div>
+    </main>
+
+    <template id="note-template"><li></li></template>
+    <template id="heading-template"><th scope="col"></th></template>
+    <template id="row-template">
+      <tr><th scope="row"></th></tr>
+    </template>
+    <template id="cell-template">
+      <td>
+        <span class="slot-numbers">
+          <span class="slot-counts" aria-hidden="true"></span>
+          <span class="slot-counts-spoken visually-hidden"></span>
+        </span>
+        <span class="slot-minimum muted"></span>
+        <span class="slot-outcome"></span>
+      </td>
+    </template>
+
+    <template id="shift-template">
+      <section class="shift">
+        <h3></h3>
+        <div class="shift-sectors"></div>
+      </section>
+    </template>
+    <template id="group-template">
+      <fieldset>
+        <legend></legend>
+        <div class="options"></div>
+        <p class="nobody-planned muted">Nadie previsto</p>
+      </fieldset>
+    </template>
+    <template id="option-template">
+      <label class="option"><input type="checkbox"><span></span></label>
+    </template>
+  </body>
+</html>
